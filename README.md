@@ -1,4 +1,4 @@
-[README-42.md](https://github.com/user-attachments/files/37083310/README-42.md)
+
 # Drückjagd: sicher führen, sauber jagen, würdig feiern
 
 Lehrmaterial zur Durchführung und Darstellung von Drückjagden, mit Aufgaben und interaktiven Übungen.
