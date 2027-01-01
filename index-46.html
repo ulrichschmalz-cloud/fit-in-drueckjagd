@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drückjagd: Übungen</title>
+<meta name="author" content="Ulrich Schmalz, StD">
+<style>
+:root {
+  --w: #1F3A2E; --o: #C84A06; --t: #EAF0EA;
+  --k: #26302B; --r: #7A9A7E;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--k); background: #fff;
+  font: 18px/1.5 "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+header { background: var(--w); color: #fff; padding: 28px 20px 20px; }
+.in { max-width: 820px; margin: auto; }
+h1 { margin: 0; font-size: 38px; line-height: 1.1; }
+header p { margin: 6px 0 16px; color: #F7B58A; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a {
+  color: #fff; text-decoration: none; padding: 9px 14px;
+  border: 1px solid #6d8a79; border-radius: 6px; font-size: 16px;
+}
+nav a.an { background: #fff; color: var(--w); font-weight: 700; }
+main { padding: 26px 20px 60px; }
+section { display: none; }
+section.an { display: block; }
+h2 { color: var(--w); font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h3 { margin: 22px 0 6px; }
+button {
+  font: inherit; cursor: pointer; border-radius: 6px;
+  border: 1px solid var(--r); background: #fff; color: var(--k);
+  padding: 11px 16px; min-height: 46px; text-align: left;
+}
+button:hover { background: var(--t); }
+button:focus-visible, input:focus-visible, select:focus-visible,
+a:focus-visible { outline: 3px solid var(--o); outline-offset: 2px; }
+button.haupt {
+  background: var(--w); color: #fff; font-weight: 700; margin-top: 14px;
+}
+.karte {
+  background: var(--t); border-radius: 8px; padding: 18px; margin: 14px 0;
+}
+.frage { font-size: 21px; font-weight: 700; line-height: 1.35; }
+.wahl { display: grid; gap: 9px; margin-top: 12px; }
+.zwei { grid-template-columns: 1fr 1fr; }
+button.ja { background: #CFE8D3; border-color: #2F7A45; }
+button.nein { background: #F8D5CC; border-color: #A93C00; }
+.info { margin-top: 12px; padding: 12px 14px; background: #fff; }
+.stand { color: #4d5a52; }
+ol.reihe { padding: 0; list-style: none; }
+ol.reihe li {
+  display: flex; gap: 8px; align-items: center;
+  border: 1px solid var(--r); border-radius: 6px;
+  padding: 7px 10px; margin-bottom: 7px;
+}
+ol.reihe li span { flex: 1; }
+ol.reihe button { padding: 4px 12px; min-height: 42px; }
+li.ok { background: #CFE8D3; }
+li.falsch { background: #F8D5CC; }
+label.z { display: flex; gap: 11px; padding: 8px 0; cursor: pointer; }
+label.z input { width: 23px; height: 23px; flex: none; margin-top: 2px; }
+.sig {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  align-items: center; margin-bottom: 9px;
+}
+select, input[type=range] { width: 100%; font: inherit; }
+select { padding: 9px; border: 1px solid var(--r); border-radius: 6px; }
+.zahl { font-size: 42px; font-weight: 800; color: var(--o); }
+.glueck {
+  font: italic 40px "Apple Chancery", "Segoe Script", cursive;
+  color: var(--w); text-align: center; margin: 20px 0 0;
+}
+svg { width: 100%; height: auto; display: block; }
+footer { padding: 20px; background: var(--t); font-size: 16px; }
+@media (max-width: 560px) {
+  .zwei, .sig { grid-template-columns: 1fr; }
+  h1 { font-size: 31px; }
+}
+@media print {
+  header, footer, button { display: none; }
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Drückjagd: Übungen</h1>
+<p>Zum Manual von Ulrich Schmalz, StD</p>
+<nav id="nav" aria-label="Übungen"></nav>
+</div></header>
+<main><div class="in">
+<section id="ampel"><h2>Freigabe-Ampel</h2>
+<p>Schuss vertretbar oder nicht? Entscheiden Sie wie auf dem Stand.
+Es gelten die vorsichtigen Regeln des Manuals.</p>
+<div id="a-feld"></div></section>
+<section id="quiz"><h2>Wissenstest</h2>
+<p>Zwanzig Fragen mit sofortiger Erklärung.</p>
+<div id="q-feld"></div></section>
+<section id="ablauf"><h2>Ablauf des Jagdtags</h2>
+<p>Bringen Sie die Schritte mit den Pfeilen in die richtige Reihenfolge.</p>
+<ol class="reihe" id="r-feld"></ol>
+<button class="haupt" id="r-los">Reihenfolge prüfen</button>
+<button class="haupt" id="r-neu">Neu mischen</button>
+<p id="r-aus" role="status"></p></section>
+<section id="signale"><h2>Signale zuordnen</h2>
+<p>Was bedeutet das Signal?</p>
+<div id="s-feld"></div>
+<button class="haupt" id="s-los">Zuordnung prüfen</button>
+<p id="s-aus" role="status"></p></section>
+<section id="kugelfang"><h2>Kugelfang-Rechner</h2>
+<p>Wo trifft das Geschoss hinter dem Wild auf ebenem Boden auf?</p>
+<div class="karte">
+<label>Höhe der Mündung: <b id="k-h"></b>
+<input type="range" id="kh" min="1" max="5" step="0.1" value="3.5"></label>
+<label>Entfernung zum Wild: <b id="k-d"></b>
+<input type="range" id="kd" min="10" max="100" step="5" value="50"></label>
+<label>Treffpunkthöhe am Wild: <b id="k-z"></b>
+<input type="range" id="kz" min="0.3" max="0.9" step="0.1" value="0.6"></label>
+<p class="zahl" id="k-aus" role="status"></p>
+<div id="k-bild"></div>
+</div>
+<p><b>Nur eine Rechenübung, keine Freigabe.</b> Gefälle, Steine, Frost
+und Äste verändern alles. Ob ein Sektor sicher ist, wird immer im Gelände
+entschieden. Der Raum hinter dem Auftreffpunkt muss ebenfalls frei sein.</p>
+</section>
+<section id="checkliste"><h2>Checkliste der Jagdleitung</h2>
+<p>Die Haken bleiben auf diesem Gerät gespeichert, soweit der Browser
+das erlaubt.</p>
+<div id="c-feld"></div>
+<button class="haupt" id="c-druck">Drucken</button>
+<button class="haupt" id="c-leer">Alle Haken entfernen</button>
+</section>
+</div></main>
+<footer><div class="in">Lehrmaterial, Stand Januar 2027.
+Verbindlich sind Gesetz, UVV Jagd (VSG 4.4) und die Anordnungen
+der Jagdleitung.</div></footer>
+<script>
+const AMPEL = [
+ [
+  "Ein einzelner Frischling verhofft breit auf 40 m, dahinter steigt der Hang an. Schwarzwild ist außer führenden Bachen frei.",
+  1,
+  "Angesprochen, freigegeben, breit, verhoffend, Kugelfang vorhanden."
+ ],
+ [
+  "Eine Rotte zieht geschlossen vorbei, das stärkste Stück voran. Es steht frei.",
+  0,
+  "Das führende starke Stück ist meist die Leitbache. Warten, bis ein schwaches Stück frei steht."
+ ],
+ [
+  "Alttier mit Kalb, beide breit auf 50 m. Zuerst steht nur das Alttier frei. Kahlwild ist frei.",
+  0,
+  "Erst das Kalb. Solange es nicht erlegt ist, bleibt der Finger gerade."
+ ],
+ [
+  "Das Kalb liegt, das zugehörige Alttier verhofft breit auf 45 m vor dem Gegenhang. Kahlwild ist frei.",
+  1,
+  "Richtige Reihenfolge, sichere Zuordnung, Kugelfang vorhanden."
+ ],
+ [
+  "Ein Reh flieht hochflüchtig vor dem Hund, 30 m, guter Kugelfang.",
+  0,
+  "Hochflüchtiges Rehwild wird nicht beschossen. Der DJV verlangt, dass es verhofft."
+ ],
+ [
+  "Ein Kitz verhofft breit auf 35 m, im Hintergrund läuft der Weg, auf dem die Treiber erwartet werden.",
+  0,
+  "Mögliche Personen im Hintergrund schließen den Schuss aus."
+ ],
+ [
+  "Ein Überläufer zieht langsam und breit auf 30 m. Dahinter gewachsener Boden, kein zweites Stück in der Schussbahn. Überläufer sind frei.",
+  1,
+  "Ziehend, breit, nah und frei. Für geübte Schützen vertretbar."
+ ],
+ [
+  "Eine Sau steht auf dem Kamm, Himmel dahinter, 60 m.",
+  0,
+  "Auf der Geländekante fehlt jeder Kugelfang."
+ ],
+ [
+  "11.58 Uhr, Ende des Treibens ist 12.00 Uhr. Ein Frischling wechselt an, Ihr Nachbar hat schon abgebaumt.",
+  0,
+  "Der Nachbar ist nicht mehr sicher auf seinem Platz. Personen können in der Schussbahn sein. Den Verstoß später melden."
+ ],
+ [
+  "Ein krankes Stück Rehwild mit Laufschuss verhofft auf 25 m, der Hintergrund ist sicher.",
+  1,
+  "Krankes Wild wird mit jedem sicheren Schuss erlöst. Danach melden."
+ ],
+ [
+  "Ein Fuchs schnürt vorbei. In der Ansprache wurde Raubwild nicht erwähnt.",
+  0,
+  "Was nicht ausdrücklich freigegeben ist, ist nicht frei."
+ ],
+ [
+  "Hunde stellen eine Sau, 35 m vor Ihnen, freies Schussfeld.",
+  0,
+  "Nie in den Bail schießen. Das ist Aufgabe des Hundeführers."
+ ]
+];
+const QUIZ = [
+ [
+  "Wann darf die Waffe bei der Drückjagd geladen werden?",
+  [
+   "Beim Abmarsch vom Sammelplatz",
+   "Im Fahrzeug kurz vor dem Stand",
+   "Erst auf dem Stand",
+   "Sobald der erste Hund laut wird"
+  ],
+  2,
+  "UVV Jagd § 4 Abs. 3: geladen wird erst auf dem Stand, sofern der Jagdleiter nichts anderes anordnet, etwa das Laden erst ab Treibenbeginn."
+ ],
+ [
+  "Was gilt unmittelbar nach dem Ende des Treibens?",
+  [
+   "Waffe sofort entladen",
+   "Waffe sichern und geladen abbaumen",
+   "Noch zehn Minuten auf Nachzügler schießen",
+   "Selbst zum Anschuss gehen"
+  ],
+  0,
+  "UVV Jagd § 4 Abs. 3: sofort entladen. Danach darf auf kein Stück mehr geschossen werden."
+ ],
+ [
+  "Welcher Schießnachweis gilt in Baden-Württemberg für Bewegungsjagden?",
+  [
+   "Keiner",
+   "Leistungsnachweis mit mindestens 50 Ringen",
+   "Nachweis alle drei Jahre",
+   "Schießübung innerhalb der letzten zwölf Monate"
+  ],
+  3,
+  "JWMG § 31 Abs. 1 Nr. 1: Die Übung darf höchstens zwölf Monate zurückliegen. Eine bestimmte Leistung schreibt das Gesetz nicht vor."
+ ],
+ [
+  "In welchem Zeitraum sind Bewegungsjagden in Baden-Württemberg grundsätzlich verboten?",
+  [
+   "1. Dezember bis 31. Januar",
+   "1. Februar bis 30. September",
+   "1. April bis 31. Juli",
+   "16. Oktober bis 31. März"
+  ],
+  1,
+  "JWMG § 31 Abs. 1 Nr. 8. Ausnahmen bestehen unter anderem für Kreisen, Erntejagd im Offenland und Tierseuchenbekämpfung."
+ ],
+ [
+  "Eine Rotte zieht an. Welches Stück ist bei Freigabe von Frischlingen und Überläufern die erste Wahl?",
+  [
+   "Das vorderste, stärkste Stück",
+   "Ein einzelner, sicher frei stehender Frischling",
+   "Das Stück, das am nächsten ist",
+   "Die Bache, damit die Rotte stehen bleibt"
+  ],
+  1,
+  "Jung vor alt, schwach vor stark. Das starke Stück an der Spitze ist häufig die Leitbache."
+ ],
+ [
+  "Ein Alttier zieht ohne sichtbares Kalb an. Was ist richtig?",
+  [
+   "Schießen, es führt offensichtlich nicht",
+   "Schießen, wenn es breit steht",
+   "Nicht schießen, das Kalb kann abgekommen sein",
+   "Nur schießen, wenn es flüchtig ist"
+  ],
+  2,
+  "Bei Bewegungsjagden werden Alttier und Kalb leicht getrennt. Deshalb gilt: erst das Kalb, dann das zugehörige Alttier."
+ ],
+ [
+  "Wer gibt das Wild frei?",
+  [
+   "Der Jagdleiter",
+   "Jeder Schütze für seinen Stand",
+   "Der Hundeführer",
+   "Die Untere Jagdbehörde am Jagdtag"
+  ],
+  0,
+  "Die Freigabe erfolgt durch den Jagdleiter und muss Sozialstruktur und Tierschutz berücksichtigen."
+ ],
+ [
+  "Wer führt Nachsuchen und Kontrollsuchen durch?",
+  [
+   "Der Schütze mit seinem eigenen Hund",
+   "Alle Schützen gemeinsam",
+   "Die Treiberwehr auf dem Rückweg",
+   "Nur von der Jagdleitung beauftragte Gespanne"
+  ],
+  3,
+  "So steht es in den bayerischen Grundsätzen und in der DJV-Position. Der Schütze markiert und meldet."
+ ],
+ [
+  "Ihr Nachbarstand ist nicht zu sehen. Was tun Sie vor Beginn?",
+  [
+   "Nichts, die Karte genügt",
+   "Sich mit dem Nachbarn verständigen oder den Ansteller darum bitten",
+   "Zum Nachbarn hinüberlaufen, sobald getrieben wird",
+   "Probeschuss abgeben"
+  ],
+  1,
+  "UVV Jagd § 4 Abs. 6: Schützen verständigen sich mit den Nachbarn. Bei fehlender Sicht sorgt der Jagdleiter für die Verständigung."
+ ],
+ [
+  "Was ist ein sicherer Kugelfang?",
+  [
+   "Dichtes Unterholz",
+   "Der Wildkörper",
+   "Gewachsener Boden hinter dem Stück",
+   "Eine Baumreihe"
+  ],
+  2,
+  "Büchsengeschosse können Bewuchs und Wildkörper durchschlagen und abgelenkt werden. Nur gewachsener Boden fängt zuverlässig."
+ ],
+ [
+  "Starker Nebel zieht während des Treibens auf. Was muss der Jagdleiter tun?",
+  [
+   "Die Jagd einstellen",
+   "Die Schussentfernung halbieren",
+   "Lauter treiben lassen",
+   "Abwarten bis zum geplanten Ende"
+  ],
+  0,
+  "UVV Jagd § 4 Abs. 13: Bei schlechter Sicht hat der Jagdleiter die Jagd einzustellen."
+ ],
+ [
+  "Welche Warnkleidung dient seit 2023 als Maßstab der UVV-Hinweise?",
+  [
+   "Grüner Loden mit Hutband",
+   "Großflächige Signalkleidung, etwa eine Warnweste",
+   "Nur ein orangefarbener Handschuh",
+   "Gar keine, wenn Hochsitze genutzt werden"
+  ],
+  1,
+  "Der Hinweis zu § 4 Abs. 12 nennt großflächige Oberbekleidung in Signalfarbe. Das Hutband allein ist nicht mehr der Maßstab."
+ ],
+ [
+  "Hunde stellen eine Sau 40 m vor Ihrem Stand. Was tun Sie?",
+  [
+   "In den Bail schießen",
+   "Abbaumen und die Sau abfangen",
+   "Den Hund abrufen und dann schießen",
+   "Nicht schießen, den Stand halten und den Hundeführer arbeiten lassen"
+  ],
+  3,
+  "Am Bail sind Hunde und Hundeführer gefährdet. Der Stand darf ohne Erlaubnis nicht verlassen werden (§ 4 Abs. 6)."
+ ],
+ [
+  "Was gilt für Schwarzwildbret vor dem Verzehr?",
+  [
+   "Es muss 24 Stunden hängen",
+   "Das Trichinenergebnis muss vorliegen",
+   "Eine Sichtkontrolle reicht",
+   "Nur bei Verkauf ist eine Untersuchung nötig"
+  ],
+  1,
+  "Ohne negatives Trichinenergebnis wird nichts abgegeben oder verzehrt, auch nicht im eigenen Haushalt."
+ ],
+ [
+  "Wie liegt das Wild auf der Strecke?",
+  [
+   "Auf der rechten Körperseite",
+   "Auf der linken Körperseite",
+   "Auf dem Bauch",
+   "Beliebig, Hauptsache ordentlich"
+  ],
+  0,
+  "Traditionell liegt alles Wild auf der rechten Seite, das stärkste Stück jeder Wildart zuerst."
+ ],
+ [
+  "Ab wann ist Alkohol vertretbar?",
+  [
+   "Ein Schluck beim Aufbruch zur Jagd",
+   "In der Pause zwischen zwei Treiben",
+   "Erst wenn Waffen entladen und verwahrt sind, nie für Fahrer",
+   "Direkt beim Streckelegen mit der Waffe über der Schulter"
+  ],
+  2,
+  "Wer alkoholisiert eine Waffe führt, riskiert Menschenleben und seine waffenrechtliche Zuverlässigkeit."
+ ],
+ [
+  "Ein Spaziergänger betritt das laufende Treiben. Was ist richtig?",
+  [
+   "Weiterjagen, er ist selbst schuld",
+   "Nicht schießen und die Jagdleitung informieren",
+   "Ihn laut zurechtweisen",
+   "Ein Foto machen und posten"
+  ],
+  1,
+  "Personen im Gefahrenbereich bedeuten: kein Anschlagen, kein Schuss in diese Richtung (§ 4 Abs. 7). Danach höflich ansprechen."
+ ],
+ [
+  "Was unterscheidet den ÖJV beim Schießen von der gesetzlichen Regel in Baden-Württemberg?",
+  [
+   "Er lehnt Nachweise ab",
+   "Er will nur Schrot zulassen",
+   "Er hält einen Leistungsnachweis statt des bloßen Übungsnachweises für konsequent",
+   "Er fordert Schießen ohne Zieloptik"
+  ],
+  2,
+  "Der ÖJV bezeichnete 2020 einen Übungsnachweis als möglicherweise nur minimal wirksam und einen Leistungsnachweis als konsequent."
+ ],
+ [
+  "Überjagende Hunde muss der Nachbar in Baden-Württemberg dulden, wenn ...",
+  [
+   "er Mitglied im LJV ist",
+   "die Hunde Halsbänder tragen",
+   "es sich um Schwarzwild handelt",
+   "die Jagd mindestens 48 Stunden vorher angekündigt wurde, höchstens dreimal je Jagdjahr und Fläche"
+  ],
+  3,
+  "JWMG § 39 Abs. 5. Für Bayern ist keine vergleichbare Vorschrift bekannt. Der ÖJV Bayern fordert sie."
+ ],
+ [
+  "Wofür steht das Signal „Hahn in Ruh“?",
+  [
+   "Treiben beginnt",
+   "Wild ist erlegt",
+   "Ab jetzt wird nicht mehr geschossen",
+   "Essen ist fertig"
+  ],
+  2,
+  "Das Signal beendet das Schießen. Maßgeblich ist bei der Drückjagd zusätzlich die vereinbarte Uhrzeit."
+ ]
+];
+const ABLAUF = [
+ "Anmeldung: Jagdschein, Waffenpapiere und Schießnachweis prüfen",
+ "Begrüßung und Sicherheitsansprache mit Freigabe",
+ "Einteilung in Anstellergruppen, Uhrenvergleich",
+ "Stand beziehen, Gefahrenbereich einweisen, Nachbarn verständigen",
+ "Auf dem Stand laden",
+ "Beginn des Treibens zur festgelegten Uhrzeit",
+ "Ende des Treibens: sofort entladen",
+ "Ansteller holt ab, Anschüsse werden markiert und gemeldet",
+ "Kontroll- und Nachsuchen durch beauftragte Gespanne",
+ "Wild versorgen, Strecke legen und verblasen",
+ "Waffen verwahren, danach Schüsseltreiben"
+];
+const SIGNALE = [
+ [
+  "Anblasen des Treibens",
+  "Das Treiben beginnt"
+ ],
+ [
+  "Hahn in Ruh",
+  "Schießen einstellen, entladen"
+ ],
+ [
+  "Sammeln der Jäger",
+  "Zum Sammelplatz kommen"
+ ],
+ [
+  "Notruf",
+  "Unfall oder Gefahr, sofort reagieren"
+ ],
+ [
+  "Sau tot",
+  "Totsignal für Schwarzwild"
+ ],
+ [
+  "Jagd vorbei und Halali",
+  "Die Jagd ist beendet"
+ ],
+ [
+  "Zum Essen",
+  "Das Schüsseltreiben beginnt"
+ ]
+];
+const CHECK = {
+ "Planung": [
+  "Ziel und Freigabe schriftlich festgelegt",
+  "Jagdzeiten und Abschussregelung geprüft",
+  "Reviernachbarn informiert (BW: mindestens 48 Stunden vorher)",
+  "Verkehrssicherung beantragt und bestätigt",
+  "Schweißhundgespanne fest zugesagt",
+  "Tierarzt und Rettungspunkte ermittelt",
+  "Wildkammer, Kühlung und Trichinenproben organisiert"
+ ],
+ "Stände": [
+  "Jeder Stand begangen und freigeschnitten",
+  "Gefahrenbereich je Stand markiert",
+  "Ansitze auf Standsicherheit geprüft",
+  "Standkarten gedruckt"
+ ],
+ "Jagdtag": [
+  "Papiere und Schießnachweise kontrolliert",
+  "Warnkleidung kontrolliert",
+  "Sicherheitsansprache gehalten",
+  "Uhren verglichen, Notfallnummer verteilt",
+  "Warnschilder stehen"
+ ],
+ "Nach dem Treiben": [
+  "Alle Personen vollzählig zurück",
+  "Alle Anschüsse gemeldet",
+  "Alle Hunde zurück",
+  "Warnschilder abgebaut",
+  "Nachbesprechung durchgeführt"
+ ]
+};
+
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function misch(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+const TEILE = [
+  ["ampel", "Freigabe-Ampel"], ["quiz", "Wissenstest"],
+  ["ablauf", "Ablauf"], ["signale", "Signale"],
+  ["kugelfang", "Kugelfang"], ["checkliste", "Checkliste"]
+];
+function zeige() {
+  const h = location.hash.slice(1);
+  const z = TEILE.some((t) => t[0] === h) ? h : "ampel";
+  TEILE.forEach(([id]) => {
+    $(id).classList.toggle("an", id === z);
+    const a = document.querySelector('nav a[href="#' + id + '"]');
+    a.classList.toggle("an", id === z);
+    if (id === z) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+TEILE.forEach(([id, name]) => {
+  const a = el("a", name);
+  a.href = "#" + id;
+  $("nav").append(a);
+});
+window.addEventListener("hashchange", zeige);
+
+// Gemeinsamer Ablauf für Ampel und Wissenstest
+function runde(feld, daten, bau, ende) {
+  let i = 0, punkte = 0;
+  const liste = misch(daten);
+  function weiter() {
+    feld.replaceChildren();
+    if (i >= liste.length) { ende(feld, punkte, liste.length); return; }
+    const d = bau(liste[i]);
+    const k = el("div", "", "karte");
+    k.append(el("p", "Aufgabe " + (i + 1) + " von " + liste.length +
+      ", bisher richtig: " + punkte, "stand"));
+    k.append(el("p", d.frage, "frage"));
+    const w = el("div", "", "wahl" + (d.zwei ? " zwei" : ""));
+    const info = el("div");
+    info.setAttribute("role", "status");
+    d.wahl.forEach((o) => {
+      const b = el("button", o.text);
+      b.onclick = () => {
+        if (o.gut) punkte++;
+        [...w.children].forEach((c, n) => {
+          c.disabled = true;
+          if (d.wahl[n].gut) c.className = "ja";
+        });
+        if (!o.gut) b.className = "nein";
+        info.className = "info";
+        info.append(el("b", o.gut ? "Richtig. " : "Leider falsch. "));
+        info.append(d.warum);
+        i++;
+        const n = el("button",
+          i < liste.length ? "Weiter" : "Zum Ergebnis", "haupt");
+        n.onclick = weiter;
+        k.append(n);
+        n.focus();
+      };
+      w.append(b);
+    });
+    k.append(w, info);
+    feld.append(k);
+  }
+  weiter();
+}
+function ergebnis(feld, text, neu) {
+  const k = el("div", "", "karte");
+  k.append(el("p", text, "frage"));
+  const b = el("button", "Noch einmal", "haupt");
+  b.onclick = neu;
+  k.append(b);
+  feld.append(k);
+  return k;
+}
+function startAmpel() {
+  runde($("a-feld"), AMPEL, (a) => ({
+    frage: a[0], warum: a[2], zwei: true,
+    wahl: [
+      { text: "Schuss vertretbar", gut: a[1] === 1 },
+      { text: "Nicht schießen", gut: a[1] === 0 }
+    ]
+  }), (f, p, n) => {
+    ergebnis(f, p + " von " + n + " richtig. " + (p === n
+      ? "So jagt man sicher."
+      : "Lesen Sie Kapitel 6 noch einmal, dann ein neuer Versuch."),
+      startAmpel);
+  });
+}
+function note(p) {
+  if (p >= 19) return "sehr gut";
+  if (p >= 16) return "gut";
+  if (p >= 13) return "befriedigend";
+  if (p >= 10) return "ausreichend";
+  return p >= 6 ? "mangelhaft" : "ungenügend";
+}
+function startQuiz() {
+  runde($("q-feld"), QUIZ, (q) => ({
+    frage: q[0], warum: q[3],
+    wahl: misch(q[1].map((t, n) => ({ text: t, gut: n === q[2] })))
+  }), (f, p, n) => {
+    const k = ergebnis(f, "Punkte: " + p + " von " + n +
+      ". Note: " + note(p) + ".", startQuiz);
+    k.append(el("p", "Viel Erfolg auf der Jagd! \u{1F340}", "glueck"));
+  });
+}
+let folge = [];
+function malFolge(pruef) {
+  $("r-feld").replaceChildren();
+  folge.forEach((n, i) => {
+    const li = el("li");
+    if (pruef) li.className = n === i ? "ok" : "falsch";
+    li.append(el("span", (i + 1) + ". " + ABLAUF[n]));
+    [["\u2191", -1, "nach oben"], ["\u2193", 1, "nach unten"]]
+      .forEach(([z, d, name]) => {
+        const b = el("button", z);
+        b.setAttribute("aria-label", ABLAUF[n] + " " + name);
+        b.disabled = i + d < 0 || i + d >= folge.length;
+        b.onclick = () => {
+          [folge[i], folge[i + d]] = [folge[i + d], folge[i]];
+          $("r-aus").textContent = "";
+          malFolge(false);
+          const neu = $("r-feld").children[i + d];
+          const c = neu.querySelectorAll("button")[d < 0 ? 0 : 1];
+          if (!c.disabled) c.focus();
+        };
+        li.append(b);
+      });
+    $("r-feld").append(li);
+  });
+}
+function neuFolge() {
+  folge = misch(ABLAUF.map((x, i) => i));
+  $("r-aus").textContent = "";
+  malFolge(false);
+}
+$("r-neu").onclick = neuFolge;
+$("r-los").onclick = () => {
+  malFolge(true);
+  const g = folge.filter((n, i) => n === i).length;
+  $("r-aus").textContent = g === folge.length
+    ? "Alles richtig."
+    : g + " von " + folge.length + " Schritten stehen richtig.";
+};
+const bed = misch(SIGNALE.map((s) => s[1]));
+SIGNALE.forEach((s, i) => {
+  const l = el("label", "", "sig");
+  const w = el("select");
+  w.id = "sig" + i;
+  w.append(new Option("Bitte wählen", ""));
+  bed.forEach((b) => w.append(new Option(b, b)));
+  l.append(el("b", s[0]), w);
+  $("s-feld").append(l);
+});
+$("s-los").onclick = () => {
+  let g = 0;
+  SIGNALE.forEach((s, i) => {
+    const w = $("sig" + i), ok = w.value === s[1];
+    if (ok) g++;
+    w.style.background = ok ? "#CFE8D3" : "#F8D5CC";
+  });
+  $("s-aus").textContent = g + " von " + SIGNALE.length + " richtig.";
+};
+const de = (x, n) => x.toFixed(n).replace(".", ",");
+function rechne() {
+  const h = +$("kh").value, d = +$("kd").value, z = +$("kz").value;
+  const t = d * h / (h - z);
+  $("k-h").textContent = de(h, 1) + " m";
+  $("k-d").textContent = d + " m";
+  $("k-z").textContent = de(z, 1) + " m";
+  $("k-aus").textContent = Math.round(t) + " m";
+  const mass = 555 / Math.max(t, 60);
+  const x = (m) => 40 + m * mass, y = (m) => 130 - m * 20;
+  $("k-bild").innerHTML =
+    '<svg viewBox="0 0 640 165" role="img" aria-label="Schussbahn">' +
+    '<path d="M0 130H640" stroke="#1F3A2E" stroke-width="3"/>' +
+    '<path d="M' + x(0) + ' 130V' + y(h) +
+    '" stroke="#1F3A2E" stroke-width="7"/>' +
+    '<path d="M' + x(0) + ' ' + y(h) + 'L' + x(t) +
+    ' 130" stroke="#C84A06" stroke-width="3"/>' +
+    '<ellipse cx="' + x(d) + '" cy="' + y(z) +
+    '" rx="15" ry="7" fill="#26302B"/>' +
+    '<circle cx="' + x(t) + '" cy="130" r="6" fill="#C84A06"/>' +
+    '<text x="' + (x(t) + 36) + '" y="155" text-anchor="end" ' +
+    'font-size="16" fill="#26302B">Auftreffpunkt</text></svg>';
+}
+["kh", "kd", "kz"].forEach((i) => { $(i).oninput = rechne; });
+const ORT = "drueckjagd-check";
+let haken = {};
+try { haken = JSON.parse(localStorage.getItem(ORT)) || {}; }
+catch (e) { haken = {}; }
+function merke() {
+  try { localStorage.setItem(ORT, JSON.stringify(haken)); }
+  catch (e) { /* ohne Speicher weiterarbeiten */ }
+}
+function malCheck() {
+  $("c-feld").replaceChildren();
+  Object.entries(CHECK).forEach(([t, l]) => {
+    $("c-feld").append(el("h3", t));
+    l.forEach((x) => {
+      const la = el("label", "", "z"), c = el("input");
+      c.type = "checkbox";
+      c.checked = !!haken[x];
+      c.onchange = () => { haken[x] = c.checked; merke(); };
+      la.append(c, el("span", x));
+      $("c-feld").append(la);
+    });
+  });
+}
+$("c-druck").onclick = () => window.print();
+$("c-leer").onclick = () => { haken = {}; merke(); malCheck(); };
+startAmpel(); startQuiz(); neuFolge(); rechne(); malCheck(); zeige();
+</script>
+</body>
+</html>
